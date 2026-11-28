@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biodiversity Index Calculator &amp; Site Comparison Lab | Environmental Science</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & WCAG 2.2 AA HIGH-CONTRAST PALETTE
+       ========================================================================== */
+    :root {
+      /* Surfaces & Neutrals */
+      --bg-page: #f4f6f4;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eaf0eb;
+      --bg-accent-soft: #e3ede6;
+      --bg-warn-soft: #fff8e6;
+      --bg-error-soft: #fdf0f0;
+
+      /* Text Colors (All >= 7:1 contrast on white/page surfaces) */
+      --text-primary: #142218;
+      --text-secondary: #2e4234;
+      --text-muted: #45594b;
+      --text-inverse: #ffffff;
+
+      /* Brand & Semantic Accents */
+      --color-primary: #1b5e36;       /* Deep Forest Green (Contrast ~7.8:1 on white) */
+      --color-primary-hover: #134427;
+      --color-site-a: #1b5e36;        /* Site A: Forest Green */
+      --color-site-b: #1e4e79;        /* Site B: Slate Navy (Contrast ~8.6:1 on white) */
+      --color-border: #8fa395;
+      --color-border-strong: #45594b;
+      --color-error: #a61b1b;         /* Deep Crimson (Contrast ~7.3:1 on white) */
+      --color-warn-border: #8a5a00;
+      --color-focus: #b84a00;         /* High-visibility Burnt Orange focus ring */
+
+      /* Typography & Spacing */
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 2px 6px rgba(20, 34, 24, 0.08);
+    }
+
+    /* ==========================================================================
+       2. RESET, ACCESSIBILITY UTILITIES & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%; /* Respects browser font-size and zoom settings */
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+    }
+
+    /* Visually hidden utility for screen-reader-only labels & announcements */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Skip to Main Content Link */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      z-index: 1000;
+      background: var(--color-primary);
+      color: var(--text-inverse);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+      border: 2px solid var(--text-inverse);
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    /* High-Visibility Focus Indicators (>= 3px outline + offset) */
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT CONTAINERS & HEADER
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .site-header {
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+      padding: 1.75rem 0;
+      border-bottom: 4px solid #0e331d;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .site-header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+      line-height: 1.2;
+    }
+
+    .site-header p {
+      margin: 0;
+      max-width: 56rem;
+      font-size: 1.05rem;
+      color: #f0f7f2;
+    }
+
+    main {
+      padding: 1.75rem 0 3rem 0;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      font-size: 1.45rem;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--bg-subtle);
+      padding-bottom: 0.45rem;
+    }
+
+    h3 {
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. INSTRUCTIONS & EXPANDABLE FORMULA GUIDE
+       ========================================================================== */
+    .instructions-list {
+      margin: 0.5rem 0 1rem 0;
+      padding-left: 1.4rem;
+    }
+
+    .instructions-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    details.formula-guide {
+      border: 2px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      margin-top: 1rem;
+    }
+
+    details.formula-guide summary {
+      cursor: pointer;
+      padding: 0.9rem 1.1rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    details.formula-guide summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.formula-guide summary::before {
+      content: "▸";
+      display: inline-block;
+      font-size: 1.2rem;
+      transition: transform 0.15s ease;
+    }
+
+    details.formula-guide[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .formula-content {
+      padding: 0.5rem 1.1rem 1.25rem 1.1rem;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--color-border);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .formula-box {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      background-color: #fafcfa;
+    }
+
+    .formula-box h3 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: var(--color-primary);
+    }
+
+    .math-display {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--color-primary);
+      margin: 0.5rem 0;
+      overflow-x: auto;
+    }
+
+    .math-fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25rem;
+      font-size: 0.92em;
+    }
+
+    .math-fraction .num {
+      border-bottom: 1.5px solid var(--text-primary);
+      padding: 0 0.25rem;
+    }
+
+    .math-fraction .den {
+      padding: 0 0.25rem;
+    }
+
+    /* ==========================================================================
+       5. FORMS, PRESETS, SITE METADATA & BUTTONS
+       ========================================================================== */
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 2px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    input[type="number"] {
+      font-family: var(--font-mono);
+    }
+
+    input[aria-invalid="true"] {
+      border-color: var(--color-error);
+      background-color: var(--bg-error-soft);
+    }
+
+    .site-a-accent {
+      border-left: 5px solid var(--color-site-a);
+      padding-left: 0.75rem;
+    }
+
+    .site-b-accent {
+      border-left: 5px solid var(--color-site-b);
+      padding-left: 0.75rem;
+    }
+
+    /* Buttons (Minimum 44x44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.6rem 1.1rem;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--text-inverse);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--color-border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background-color: var(--bg-surface);
+      color: var(--color-error);
+      border-color: var(--color-error);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--bg-error-soft);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       6. DATA ENTRY TABLE (RESPONSIVE & ZOOM-FRIENDLY)
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      border-bottom: 2px solid var(--color-border-strong);
+    }
+
+    tfoot td, tfoot th {
+      background-color: #f7faf8;
+      font-weight: 700;
+      border-top: 2px solid var(--color-border-strong);
+      border-bottom: none;
+    }
+
+    .inline-error {
+      display: block;
+      color: var(--color-error);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
+    }
+
+    /* Error Summary Banner */
+    .error-summary {
+      background-color: var(--bg-error-soft);
+      border: 2px solid var(--color-error);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    .error-summary h3 {
+      margin-top: 0;
+      color: var(--color-error);
+      font-size: 1.1rem;
+    }
+
+    .error-summary ul {
+      margin: 0.5rem 0 0 0;
+      padding-left: 1.3rem;
+    }
+
+    .error-summary a {
+      color: var(--color-error);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. RESULTS DASHBOARD, COMPARISON BARS & GUIDED INTERPRETATION LAB
+       ========================================================================== */
+    .results-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      background-color: #fcfdfc;
+    }
+
+    .metric-card h3 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .metric-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .bar-row {
+      margin-bottom: 0.75rem;
+    }
+
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background-color: #dfe6e1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    .bar-fill-a {
+      height: 100%;
+      background-color: var(--color-site-a);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill-b {
+      height: 100%;
+      background-color: var(--color-site-b);
+      /* Subtle diagonal stripe pattern so Site A & Site B are distinguishable without color alone */
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+      transition: width 0.25s ease;
+    }
+
+    /* Guided Student Interpretation & Reflection Section */
+    .reflection-section {
+      border-top: 2px solid var(--bg-subtle);
+      padding-top: 1.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .reflection-intro {
+      margin-top: 0;
+      margin-bottom: 1.1rem;
+      color: var(--text-secondary);
+    }
+
+    .prompt-fieldset {
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin: 0 0 1.15rem 0;
+      background-color: #fafcfa;
+    }
+
+    .prompt-fieldset legend {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      padding: 0 0.4rem;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.4rem;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .radio-option:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .radio-option input[type="radio"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+      accent-color: var(--color-primary);
+    }
+
+    .radio-option span {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 2px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    /* Adaptive Formative Feedback Panel */
+    .feedback-panel {
+      background-color: var(--bg-accent-soft);
+      border: 2px solid var(--color-primary);
+      border-left-width: 7px;
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.3rem;
+      margin-top: 1.35rem;
+    }
+
+    .feedback-panel h4 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.15rem;
+      color: var(--color-primary);
+    }
+
+    .feedback-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .feedback-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .feedback-item-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .status-correct {
+      background-color: #dff2e6;
+      color: #114726;
+      border: 1px solid #1b5e36;
+    }
+
+    .status-review {
+      background-color: var(--bg-warn-soft);
+      color: #6b4400;
+      border: 1px solid var(--color-warn-border);
+    }
+
+    .model-answer-box {
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .model-answer-box h5 {
+      margin: 0 0 0.4rem 0;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .model-answer-box p {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--color-border);
+      padding: 1.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Narrow Screen / High Zoom Adjustments */
+    @media (max-width: 600px) {
+      .card {
+        padding: 1rem;
+      }
+      th, td {
+        padding: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <span class="header-badge">ENVS Lab Module &bull; Community Ecology</span>
+      <h1>Biodiversity Index Calculator &amp; Site Comparison</h1>
+      <p>
+        Compare species richness, relative abundance, evenness, and diversity indices
+        (Shannon <em>H&prime;</em> and Simpson&rsquo;s 1 &minus; <em>D</em>) between two ecological study sites.
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <!-- Live region for polite screen reader status announcements -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ======================================================================
+         SECTION 1: STUDENT INSTRUCTIONS & MATHEMATICAL REFERENCE
+         ====================================================================== -->
+    <section class="card" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">1. Lab Instructions &amp; Ecological Formulas</h2>
+      <p>
+        Ecologists measure biodiversity using both <strong>species richness</strong> (how many different species are present)
+        and <strong>species evenness</strong> (how equally individuals are distributed among those species).
+      </p>
+      <ol class="instructions-list">
+        <li><strong>Select a sample dataset</strong> below or enter your own field transect/quadrat counts for two sites.</li>
+        <li><strong>Enter non-negative whole numbers</strong> (0, 1, 2, &hellip;) for each species observed at Site A and Site B.</li>
+        <li><strong>Select &ldquo;Calculate &amp; Compare Sites&rdquo;</strong> to compute species richness, evenness, and diversity indices.</li>
+        <li><strong>Complete the Ecological Interpretation &amp; Reflection</strong> prompts in Section 3 and check your reasoning against automated feedback.</li>
+      </ol>
+
+      <details class="formula-guide">
+        <summary>View Mathematical Formulas &amp; Ecological Definitions</summary>
+        <div class="formula-content">
+          <p>
+            Let <strong><em>n<sub>i</sub></em></strong> represent the number of individuals of species <em>i</em>, and
+            <strong><em>N</em> = &Sigma;<em>n<sub>i</sub></em></strong> represent the total number of individuals across all species at a site.
+          </p>
+          <div class="formula-grid">
+            <article class="formula-box">
+              <h3>Species Richness (<em>S</em>)</h3>
+              <span class="math-display">S = count of species with n<sub>i</sub> &gt; 0</span>
+              <p>
+                The total number of distinct species detected in a sample. Species with 0 individuals at a site are excluded from that site&rsquo;s richness count.
+              </p>
+            </article>
+
+            <article class="formula-box">
+              <h3>Relative Abundance (<em>p<sub>i</sub></em>)</h3>
+              <span class="math-display">
+                p<sub>i</sub> =
+                <span class="math-fraction">
+                  <span class="num">n<sub>i</sub></span>
+                  <span class="den">N</span>
+                </span>
+              </span>
+              <p>
+                The proportion of total individuals at a site belonging to species <em>i</em>. Across all species at a site, &Sigma;<em>p<sub>i</sub></em> = 1.00.
+              </p>
+            </article>
+
+            <article class="formula-box">
+              <h3>Shannon Diversity Index (<em>H&prime;</em>)</h3>
+              <span class="math-display">H&prime; = &minus;&Sigma; [ p<sub>i</sub> &middot; ln(p<sub>i</sub>) ]</span>
+              <p>
+                Derived from information theory using the natural logarithm (ln). Typical ecological values range from <strong>1.5 to 3.5</strong> (0 when only 1 species is present; higher values indicate greater diversity).
+              </p>
+            </article>
+
+            <article class="formula-box">
+              <h3>Shannon Equitability / Evenness (<em>J&prime;</em>)</h3>
+              <span class="math-display">
+                J&prime; =
+                <span class="math-fraction">
+                  <span class="num">H&prime;</span>
+                  <span class="den">ln(S)</span>
+                </span>
+              </span>
+              <p>
+                Ratio of observed diversity (<em>H&prime;</em>) to maximum possible diversity (<em>H<sub>max</sub></em> = ln(<em>S</em>)). Ranges from <strong>0 to 1</strong>, where 1 means all species have identical abundances. (Defined when <em>S</em> &gt; 1).
+              </p>
+            </article>
+
+            <article class="formula-box">
+              <h3>Simpson&rsquo;s Index of Diversity (1 &minus; <em>D</em>)</h3>
+              <span class="math-display">
+                1 &minus; D = 1 &minus;
+                <span class="math-fraction">
+                  <span class="num">&Sigma; n<sub>i</sub>(n<sub>i</sub> &minus; 1)</span>
+                  <span class="den">N(N &minus; 1)</span>
+                </span>
+              </span>
+              <p>
+                Unbiased finite-sample estimator representing the probability that two individuals randomly drawn without replacement belong to <em>different</em> species. Ranges from <strong>0 to 1</strong> (higher = greater diversity). For large samples, this approaches 1 &minus; &Sigma;<em>p<sub>i</sub></em><sup>2</sup>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: SITE SETUP & SPECIES ABUNDANCE DATA INPUT
+         ====================================================================== -->
+    <section class="card" aria-labelledby="data-entry-heading">
+      <h2 id="data-entry-heading">2. Field Sample Data Entry</h2>
+
+      <!-- Validation Error Summary (Hidden until validation issues occur) -->
+      <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+        <h3 id="error-summary-title">Please correct the following data entry issues:</h3>
+        <ul id="error-summary-list"></ul>
+      </div>
+
+      <!-- Preset Selector & Site Names -->
+      <div class="toolbar-grid">
+        <div class="field-group">
+          <label for="preset-select">Load Ecological Case Study</label>
+          <select id="preset-select">
+            <option value="forest-comparison">Case 1: Old-Growth Forest vs. Managed Pine Plantation</option>
+            <option value="evenness-effect">Case 2: Equal Richness (S = 4), Contrasting Evenness</option>
+            <option value="stream-inverts">Case 3: Riffle Stream Macroinvertebrates (Reference vs. Urban)</option>
+            <option value="blank">Clear Table (Enter Custom Field Data)</option>
+          </select>
+          <span class="field-hint">Replaces current table rows with sample field counts.</span>
+        </div>
+
+        <div class="field-group site-a-accent">
+          <label for="site-a-name">Site A Name</label>
+          <input type="text" id="site-a-name" value="Old-Growth Hardwood Forest" maxlength="60" required>
+          <span class="field-hint">Reference or first comparison location</span>
+        </div>
+
+        <div class="field-group site-b-accent">
+          <label for="site-b-name">Site B Name</label>
+          <input type="text" id="site-b-name" value="Managed Pine Plantation" maxlength="60" required>
+          <span class="field-hint">Second comparison location</span>
+        </div>
+      </div>
+
+      <!-- Species Count Table -->
+      <form id="biodiversity-form" novalidate>
+        <div class="table-wrapper">
+          <table id="species-table">
+            <caption class="sr-only">
+              Species abundance counts for Site A and Site B. Enter non-negative integers for each species.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" style="width: 38%;">Species Name / Taxon</th>
+                <th scope="col" style="width: 24%;">
+                  <span id="th-site-a">Old-Growth Hardwood Forest</span> (<em>n<sub>i</sub></em>)
+                </th>
+                <th scope="col" style="width: 24%;">
+                  <span id="th-site-b">Managed Pine Plantation</span> (<em>n<sub>i</sub></em>)
+                </th>
+                <th scope="col" style="width: 14%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="species-tbody">
+              <!-- Rows dynamically populated by JavaScript -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total Individuals (<em>N</em> = &Sigma;<em>n<sub>i</sub></em>)</th>
+                <td class="mono-num" id="live-total-a">0</td>
+                <td class="mono-num" id="live-total-b">0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="button-row">
+          <button type="button" id="add-species-btn" class="btn btn-secondary">
+            + Add Species Row
+          </button>
+          <button type="submit" id="calculate-btn" class="btn btn-primary">
+            Calculate &amp; Compare Sites
+          </button>
+          <button type="button" id="reset-btn" class="btn btn-secondary">
+            Reset to Selected Preset
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: RESULTS & GUIDED ECOLOGICAL INTERPRETATION
+         ====================================================================== -->
+    <section class="card" id="results-section" aria-labelledby="results-heading">
+      <div class="results-header-bar">
+        <h2 id="results-heading" style="border: none; margin: 0; padding: 0;">
+          3. Biodiversity Results &amp; Ecological Interpretation
+        </h2>
+      </div>
+
+      <p id="results-status-banner" class="field-hint" style="margin-top: 0;">
+        Showing calculated biodiversity metrics for both sites.
+      </p>
+
+      <!-- Side-by-Side Visual Metric Cards -->
+      <div class="metrics-grid" id="metrics-grid" role="region" aria-label="Summary Biodiversity Index Comparison">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Guided Student Interpretation & Reflection Section -->
+      <div class="reflection-section" id="reflection-section" aria-labelledby="reflection-heading">
+        <h3 id="reflection-heading" style="margin-top: 0; font-size: 1.25rem; color: var(--text-primary);">
+          Ecological Interpretation &amp; Reflection
+        </h3>
+        <p class="reflection-intro">
+          Examine the calculated values above for <strong id="prompt-site-a-label">Site A</strong> and
+          <strong id="prompt-site-b-label">Site B</strong>. Answer the three prompts below to practice interpreting
+          community ecology data, then select <strong>Check My Interpretation</strong> for tailored feedback.
+        </p>
+
+        <!-- Validation Error Summary for Interpretation Prompts -->
+        <div id="interp-error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+          <h3>Please complete the interpretation prompts before checking:</h3>
+          <ul id="interp-error-list"></ul>
+        </div>
+
+        <form id="interpretation-form" novalidate>
+          <!-- Prompt A: Higher Diversity Identification -->
+          <fieldset class="prompt-fieldset" id="fieldset-higher-diversity">
+            <legend>
+              1. Based on both the Shannon Index (<em>H&prime;</em>) and Simpson&rsquo;s Index of Diversity (1 &minus; <em>D</em>),
+              which location exhibits greater overall biodiversity?
+            </legend>
+            <div class="radio-group">
+              <label class="radio-option" for="opt-div-a">
+                <input type="radio" id="opt-div-a" name="higher-diversity" value="siteA">
+                <span id="label-div-a">Site A exhibits greater overall biodiversity</span>
+              </label>
+              <label class="radio-option" for="opt-div-b">
+                <input type="radio" id="opt-div-b" name="higher-diversity" value="siteB">
+                <span id="label-div-b">Site B exhibits greater overall biodiversity</span>
+              </label>
+              <label class="radio-option" for="opt-div-equal">
+                <input type="radio" id="opt-div-equal" name="higher-diversity" value="equal">
+                <span>Both sites have identical overall biodiversity</span>
+              </label>
+              <label class="radio-option" for="opt-div-mixed">
+                <input type="radio" id="opt-div-mixed" name="higher-diversity" value="mixed">
+                <span>The indices disagree (one site ranks higher on <em>H&prime;</em> while the other ranks higher on 1 &minus; <em>D</em>)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Prompt B: Primary Driver of Diversity -->
+          <fieldset class="prompt-fieldset" id="fieldset-driver">
+            <legend>
+              2. What primarily drives the difference (or similarity) in diversity indices between these two sites?
+            </legend>
+            <div class="radio-group">
+              <label class="radio-option" for="opt-drv-richness">
+                <input type="radio" id="opt-drv-richness" name="diversity-driver" value="richness">
+                <span>Higher species richness (<em>S</em>) alone (evenness is equal or lower in the more diverse site)</span>
+              </label>
+              <label class="radio-option" for="opt-drv-evenness">
+                <input type="radio" id="opt-drv-evenness" name="diversity-driver" value="evenness">
+                <span>Greater species evenness (<em>J&prime;</em>) and less dominance by a single species (richness <em>S</em> is equal or lower)</span>
+              </label>
+              <label class="radio-option" for="opt-drv-both">
+                <input type="radio" id="opt-drv-both" name="diversity-driver" value="both">
+                <span>Both higher species richness (<em>S</em>) and greater species evenness (<em>J&prime;</em>) in the more diverse site</span>
+              </label>
+              <label class="radio-option" for="opt-drv-identical">
+                <input type="radio" id="opt-drv-identical" name="diversity-driver" value="identical">
+                <span>Neither &mdash; both sites have identical species richness (<em>S</em>) and evenness (<em>J&prime;</em>)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Prompt C: Written Ecological Synthesis -->
+          <div class="field-group" style="margin-bottom: 1rem;">
+            <label for="student-synthesis">
+              3. Ecological Reasoning &amp; Synthesis (Short Written Response)
+            </label>
+            <span class="field-hint" id="synthesis-hint">
+              Support your answers above by citing specific calculated values (such as <em>S</em>, <em>H&prime;</em>, <em>J&prime;</em>,
+              or 1 &minus; <em>D</em>) and explaining plausible ecological factors (e.g., species dominance, habitat heterogeneity, disturbance, or pollution).
+            </span>
+            <textarea
+              id="student-synthesis"
+              aria-describedby="synthesis-hint"
+              placeholder="Example: Site A has higher diversity (H' = ..., 1 - D = ...) because individuals are distributed more evenly across species (J' = ...), whereas Site B is heavily dominated by..."
+            ></textarea>
+          </div>
+
+          <div class="button-row" style="margin-top: 0.75rem;">
+            <button type="submit" id="check-interpretation-btn" class="btn btn-primary">
+              Check My Interpretation
+            </button>
+            <button type="button" id="clear-interpretation-btn" class="btn btn-secondary">
+              Clear My Responses
+            </button>
+          </div>
+        </form>
+
+        <!-- Adaptive Formative Feedback Panel -->
+        <div
+          id="feedback-panel"
+          class="feedback-panel"
+          role="status"
+          aria-live="polite"
+          tabindex="-1"
+          hidden
+        >
+          <h4 id="feedback-heading">Formative Feedback on Your Ecological Interpretation</h4>
+          <div id="feedback-body"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Environmental Science Interactive Learning Tool &bull; Built with semantic HTML, CSS, and vanilla JavaScript.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. PRESET ECOLOGICAL CASE STUDIES
+         ======================================================================== */
+      const PRESETS = {
+        "forest-comparison": {
+          siteA: "Old-Growth Hardwood Forest",
+          siteB: "Managed Pine Plantation",
+          species: [
+            { name: "White Oak (Quercus alba)", countA: 24, countB: 3 },
+            { name: "Sugar Maple (Acer saccharum)", countA: 21, countB: 2 },
+            { name: "American Beech (Fagus grandifolia)", countA: 18, countB: 0 },
+            { name: "Tulip Poplar (Liriodendron tulipifera)", countA: 16, countB: 5 },
+            { name: "Shagbark Hickory (Carya ovata)", countA: 12, countB: 1 },
+            { name: "Loblolly Pine (Pinus taeda)", countA: 9, countB: 89 }
+          ]
+        },
+        "evenness-effect": {
+          siteA: "Community A (Even Distribution)",
+          siteB: "Community B (Dominated Distribution)",
+          species: [
+            { name: "Species Alpha", countA: 25, countB: 85 },
+            { name: "Species Beta", countA: 25, countB: 5 },
+            { name: "Species Gamma", countA: 25, countB: 5 },
+            { name: "Species Delta", countA: 25, countB: 5 }
+          ]
+        },
+        "stream-inverts": {
+          siteA: "Forested Headwater Stream",
+          siteB: "Urban Runoff Stream",
+          species: [
+            { name: "Mayfly Nymphs (Ephemeroptera)", countA: 32, countB: 2 },
+            { name: "Stonefly Nymphs (Plecoptera)", countA: 26, countB: 0 },
+            { name: "Caddisfly Larvae (Trichoptera)", countA: 22, countB: 4 },
+            { name: "Riffle Beetles (Elmidae)", countA: 14, countB: 6 },
+            { name: "Midge Larvae (Chironomidae)", countA: 6, countB: 68 },
+            { name: "Aquatic Worms (Oligochaeta)", countA: 4, countB: 35 }
+          ]
+        },
+        "blank": {
+          siteA: "Site A",
+          siteB: "Site B",
+          species: [
+            { name: "Species 1", countA: 0, countB: 0 },
+            { name: "Species 2", countA: 0, countB: 0 },
+            { name: "Species 3", countA: 0, countB: 0 }
+          ]
+        }
+      };
+
+      /* ========================================================================
+         2. APPLICATION STATE & DOM REFERENCES
+         ======================================================================== */
+      let rowIdCounter = 0;
+      let lastValidResults = null;
+
+      const dom = {
+        announcer: document.getElementById("sr-announcer"),
+        presetSelect: document.getElementById("preset-select"),
+        siteAName: document.getElementById("site-a-name"),
+        siteBName: document.getElementById("site-b-name"),
+        thSiteA: document.getElementById("th-site-a"),
+        thSiteB: document.getElementById("th-site-b"),
+        form: document.getElementById("biodiversity-form"),
+        tbody: document.getElementById("species-tbody"),
+        liveTotalA: document.getElementById("live-total-a"),
+        liveTotalB: document.getElementById("live-total-b"),
+        addSpeciesBtn: document.getElementById("add-species-btn"),
+        resetBtn: document.getElementById("reset-btn"),
+        errorSummary: document.getElementById("error-summary"),
+        errorSummaryList: document.getElementById("error-summary-list"),
+        resultsStatusBanner: document.getElementById("results-status-banner"),
+        metricsGrid: document.getElementById("metrics-grid"),
+        promptSiteALabel: document.getElementById("prompt-site-a-label"),
+        promptSiteBLabel: document.getElementById("prompt-site-b-label"),
+        labelDivA: document.getElementById("label-div-a"),
+        labelDivB: document.getElementById("label-div-b"),
+        interpErrorSummary: document.getElementById("interp-error-summary"),
+        interpErrorList: document.getElementById("interp-error-list"),
+        interpretationForm: document.getElementById("interpretation-form"),
+        studentSynthesis: document.getElementById("student-synthesis"),
+        clearInterpBtn: document.getElementById("clear-interpretation-btn"),
+        feedbackPanel: document.getElementById("feedback-panel"),
+        feedbackBody: document.getElementById("feedback-body")
+      };
+
+      /* ========================================================================
+         3. ACCESSIBILITY ANNOUNCEMENTS & HELPERS
+         ======================================================================== */
+      function announce(message) {
+        dom.announcer.textContent = "";
+        window.setTimeout(function () {
+          dom.announcer.textContent = message;
+        }, 40);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatNum(value, decimals) {
+        if (value === null || value === undefined || Number.isNaN(value)) {
+          return "N/A";
+        }
+        return Number(value).toFixed(decimals);
+      }
+
+      /* ========================================================================
+         4. DYNAMIC TABLE ROW MANAGEMENT
+         ======================================================================== */
+      function syncSiteHeaderLabels() {
+        const nameA = dom.siteAName.value.trim() || "Site A";
+        const nameB = dom.siteBName.value.trim() || "Site B";
+        dom.thSiteA.textContent = nameA;
+        dom.thSiteB.textContent = nameB;
+
+        const rows = dom.tbody.querySelectorAll("tr");
+        rows.forEach(function (tr) {
+          const spInput = tr.querySelector(".species-name-input");
+          const labelA = tr.querySelector(".label-count-a");
+          const labelB = tr.querySelector(".label-count-b");
+          const spName = spInput.value.trim() || "Unnamed species";
+          labelA.textContent = nameA + " count for " + spName;
+          labelB.textContent = nameB + " count for " + spName;
+        });
+      }
+
+      function updateLiveTotals() {
+        let sumA = 0;
+        let sumB = 0;
+        dom.tbody.querySelectorAll(".count-a-input").forEach(function (inp) {
+          const val = Number(inp.value);
+          if (Number.isInteger(val) && val >= 0 && inp.value.trim() !== "") {
+            sumA += val;
+          }
+        });
+        dom.tbody.querySelectorAll(".count-b-input").forEach(function (inp) {
+          const val = Number(inp.value);
+          if (Number.isInteger(val) && val >= 0 && inp.value.trim() !== "") {
+            sumB += val;
+          }
+        });
+        dom.liveTotalA.textContent = sumA.toLocaleString();
+        dom.liveTotalB.textContent = sumB.toLocaleString();
+      }
+
+      function createSpeciesRow(speciesObj, shouldFocus) {
+        rowIdCounter += 1;
+        const id = rowIdCounter;
+        const siteA = dom.siteAName.value.trim() || "Site A";
+        const siteB = dom.siteBName.value.trim() || "Site B";
+        const spName = speciesObj.name || ("Species " + id);
+
+        const tr = document.createElement("tr");
+        tr.dataset.rowId = String(id);
+
+        tr.innerHTML =
+          '<td>' +
+            '<label class="sr-only" for="sp-name-' + id + '">Species name for row ' + id + '</label>' +
+            '<input type="text" id="sp-name-' + id + '" class="species-name-input" value="' + escapeHtml(spName) + '" maxlength="80">' +
+            '<span class="inline-error" id="err-name-' + id + '" hidden></span>' +
+          '</td>' +
+          '<td>' +
+            '<label class="sr-only label-count-a" for="count-a-' + id + '">' + escapeHtml(siteA + ' count for ' + spName) + '</label>' +
+            '<input type="number" id="count-a-' + id + '" class="count-a-input" min="0" step="1" inputmode="numeric" value="' + speciesObj.countA + '">' +
+            '<span class="inline-error" id="err-a-' + id + '" hidden></span>' +
+          '</td>' +
+          '<td>' +
+            '<label class="sr-only label-count-b" for="count-b-' + id + '">' + escapeHtml(siteB + ' count for ' + spName) + '</label>' +
+            '<input type="number" id="count-b-' + id + '" class="count-b-input" min="0" step="1" inputmode="numeric" value="' + speciesObj.countB + '">' +
+            '<span class="inline-error" id="err-b-' + id + '" hidden></span>' +
+          '</td>' +
+          '<td>' +
+            '<button type="button" class="btn btn-danger remove-row-btn" aria-label="Remove ' + escapeHtml(spName) + ' row">' +
+              'Remove' +
+            '</button>' +
+          '</td>';
+
+        const nameInput = tr.querySelector(".species-name-input");
+        const countAInput = tr.querySelector(".count-a-input");
+        const countBInput = tr.querySelector(".count-b-input");
+        const removeBtn = tr.querySelector(".remove-row-btn");
+
+        nameInput.addEventListener("input", function () {
+          const currentName = nameInput.value.trim() || "Unnamed species";
+          tr.querySelector(".label-count-a").textContent = (dom.siteAName.value.trim() || "Site A") + " count for " + currentName;
+          tr.querySelector(".label-count-b").textContent = (dom.siteBName.value.trim() || "Site B") + " count for " + currentName;
+          removeBtn.setAttribute("aria-label", "Remove " + currentName + " row");
+        });
+
+        countAInput.addEventListener("input", updateLiveTotals);
+        countBInput.addEventListener("input", updateLiveTotals);
+
+        removeBtn.addEventListener("click", function () {
+          const allRows = dom.tbody.querySelectorAll("tr");
+          if (allRows.length <= 1) {
+            announce("Cannot remove the final row. At least one species row is required.");
+            return;
+          }
+          const removedName = nameInput.value.trim() || "Species row";
+          const nextFocusTarget = tr.nextElementSibling
+            ? tr.nextElementSibling.querySelector(".species-name-input")
+            : tr.previousElementSibling.querySelector(".species-name-input");
+
+          tr.remove();
+          updateLiveTotals();
+          announce("Removed " + removedName + ".");
+          if (nextFocusTarget) {
+            nextFocusTarget.focus();
+          }
+        });
+
+        dom.tbody.appendChild(tr);
+
+        if (shouldFocus) {
+          nameInput.focus();
+          nameInput.select();
+        }
+      }
+
+      function loadPreset(presetKey, shouldAnnounce) {
+        const preset = PRESETS[presetKey] || PRESETS["forest-comparison"];
+        dom.siteAName.value = preset.siteA;
+        dom.siteBName.value = preset.siteB;
+        dom.tbody.innerHTML = "";
+        rowIdCounter = 0;
+
+        preset.species.forEach(function (sp) {
+          createSpeciesRow(sp, false);
+        });
+
+        syncSiteHeaderLabels();
+        updateLiveTotals();
+        clearValidationErrors();
+
+        if (presetKey !== "blank") {
+          handleCalculate(false);
+        }
+
+        if (shouldAnnounce) {
+          announce("Loaded dataset: " + preset.siteA + " versus " + preset.siteB + ".");
+        }
+      }
+
+      /* ========================================================================
+         5. INPUT VALIDATION
+         ======================================================================== */
+      function clearValidationErrors() {
+        dom.errorSummary.hidden = true;
+        dom.errorSummaryList.innerHTML = "";
+
+        dom.form.querySelectorAll("[aria-invalid='true']").forEach(function (el) {
+          el.removeAttribute("aria-invalid");
+          el.removeAttribute("aria-describedby");
+        });
+
+        dom.form.querySelectorAll(".inline-error").forEach(function (span) {
+          span.hidden = true;
+          span.textContent = "";
+        });
+
+        dom.siteAName.removeAttribute("aria-invalid");
+        dom.siteBName.removeAttribute("aria-invalid");
+      }
+
+      function attachFieldError(inputEl, errorSpanEl, message, summaryErrors) {
+        inputEl.setAttribute("aria-invalid", "true");
+        if (errorSpanEl) {
+          errorSpanEl.textContent = message;
+          errorSpanEl.hidden = false;
+          inputEl.setAttribute("aria-describedby", errorSpanEl.id);
+        }
+        summaryErrors.push({
+          inputId: inputEl.id,
+          message: message
+        });
+      }
+
+      function parseNonNegativeInt(rawStr) {
+        const trimmed = rawStr.trim();
+        if (trimmed === "") {
+          return { valid: false, reason: "Value is required (enter 0 if absent)." };
+        }
+        if (!/^\d+$/.test(trimmed)) {
+          return { valid: false, reason: "Enter a whole non-negative integer (e.g., 0, 5, 12)." };
+        }
+        const num = Number(trimmed);
+        if (!Number.isSafeInteger(num) || num < 0) {
+          return { valid: false, reason: "Enter a valid non-negative integer." };
+        }
+        return { valid: true, value: num };
+      }
+
+      function validateAndExtractData() {
+        clearValidationErrors();
+        const summaryErrors = [];
+
+        const siteAName = dom.siteAName.value.trim();
+        const siteBName = dom.siteBName.value.trim();
+
+        if (!siteAName) {
+          dom.siteAName.setAttribute("aria-invalid", "true");
+          summaryErrors.push({ inputId: "site-a-name", message: "Site A Name cannot be empty." });
+        }
+        if (!siteBName) {
+          dom.siteBName.setAttribute("aria-invalid", "true");
+          summaryErrors.push({ inputId: "site-b-name", message: "Site B Name cannot be empty." });
+        }
+
+        const rows = Array.from(dom.tbody.querySelectorAll("tr"));
+        const records = [];
+        const seenNames = new Set();
+
+        rows.forEach(function (tr, index) {
+          const id = tr.dataset.rowId;
+          const nameInput = tr.querySelector(".species-name-input");
+          const countAInput = tr.querySelector(".count-a-input");
+          const countBInput = tr.querySelector(".count-b-input");
+
+          const errName = document.getElementById("err-name-" + id);
+          const errA = document.getElementById("err-a-" + id);
+          const errB = document.getElementById("err-b-" + id);
+
+          const spName = nameInput.value.trim();
+          const labelName = spName || ("Row " + (index + 1));
+
+          if (!spName) {
+            attachFieldError(nameInput, errName, "Row " + (index + 1) + ": Enter a species name.", summaryErrors);
+          } else {
+            const lower = spName.toLowerCase();
+            if (seenNames.has(lower)) {
+              attachFieldError(nameInput, errName, "Duplicate species name \"" + spName + "\". Combine counts or rename.", summaryErrors);
+            }
+            seenNames.add(lower);
+          }
+
+          const parsedA = parseNonNegativeInt(countAInput.value);
+          if (!parsedA.valid) {
+            attachFieldError(countAInput, errA, (siteAName || "Site A") + " (" + labelName + "): " + parsedA.reason, summaryErrors);
+          }
+
+          const parsedB = parseNonNegativeInt(countBInput.value);
+          if (!parsedB.valid) {
+            attachFieldError(countBInput, errB, (siteBName || "Site B") + " (" + labelName + "): " + parsedB.reason, summaryErrors);
+          }
+
+          if (spName && parsedA.valid && parsedB.valid) {
+            records.push({
+              name: spName,
+              countA: parsedA.value,
+              countB: parsedB.value
+            });
+          }
+        });
+
+        if (summaryErrors.length === 0) {
+          const totalA = records.reduce(function (acc, r) { return acc + r.countA; }, 0);
+          const totalB = records.reduce(function (acc, r) { return acc + r.countB; }, 0);
+
+          if (totalA === 0) {
+            summaryErrors.push({
+              inputId: rows[0].querySelector(".count-a-input").id,
+              message: (siteAName || "Site A") + " has 0 total individuals. At least 1 individual is required to compute diversity indices."
+            });
+          }
+          if (totalB === 0) {
+            summaryErrors.push({
+              inputId: rows[0].querySelector(".count-b-input").id,
+              message: (siteBName || "Site B") + " has 0 total individuals. At least 1 individual is required to compute diversity indices."
+            });
+          }
+        }
+
+        if (summaryErrors.length > 0) {
+          summaryErrors.forEach(function (err) {
+            const li = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = "#" + err.inputId;
+            link.textContent = err.message;
+            link.addEventListener("click", function (e) {
+              e.preventDefault();
+              const target = document.getElementById(err.inputId);
+              if (target) {
+                target.focus();
+              }
+            });
+            li.appendChild(link);
+            dom.errorSummaryList.appendChild(li);
+          });
+
+          dom.errorSummary.hidden = false;
+          dom.errorSummary.focus();
+          announce("Validation failed with " + summaryErrors.length + " issue" + (summaryErrors.length > 1 ? "s" : "") + ".");
+          return null;
+        }
+
+        return {
+          siteAName: siteAName,
+          siteBName: siteBName,
+          records: records
+        };
+      }
+
+      /* ========================================================================
+         6. BIODIVERSITY MATHEMATICS ENGINE
+         ======================================================================== */
+      function computeSiteMetrics(siteName, speciesList, countKey) {
+        const N = speciesList.reduce(function (sum, item) {
+          return sum + item[countKey];
+        }, 0);
+
+        let S = 0; // Species richness (n_i > 0)
+        let shannonSum = 0; // Sum of p_i * ln(p_i)
+        let simpsonNumerator = 0; // Sum of n_i * (n_i - 1)
+        let dominantSpecies = null;
+
+        const breakdown = speciesList.map(function (item) {
+          const ni = item[countKey];
+          const pi = N > 0 ? ni / N : 0;
+          let piLnPi = 0;
+          let niNiMinus1 = 0;
+
+          if (ni > 0) {
+            S += 1;
+            piLnPi = pi * Math.log(pi);
+            shannonSum += piLnPi;
+            niNiMinus1 = ni * (ni - 1);
+            simpsonNumerator += niNiMinus1;
+
+            if (!dominantSpecies || ni > dominantSpecies.count) {
+              dominantSpecies = {
+                name: item.name,
+                count: ni,
+                proportion: pi
+              };
+            }
+          }
+
+          return {
+            name: item.name,
+            ni: ni,
+            pi: pi,
+            piLnPi: piLnPi,
+            niNiMinus1: niNiMinus1
+          };
+        });
+
+        // Shannon Diversity H' = -Sum(p_i * ln(p_i))
+        const shannonH = shannonSum === 0 ? 0 : -shannonSum;
+        const hMax = S > 1 ? Math.log(S) : 0;
+
+        // Shannon Equitability / Evenness J' = H' / ln(S)
+        const evenness = S > 1 ? shannonH / hMax : null;
+
+        // Simpson's Index of Diversity (1 - D) using finite-sample unbiased form:
+        // 1 - [ Sum(n_i * (n_i - 1)) / (N * (N - 1)) ]
+        let simpsonDiversity = null;
+        let simpsonD = null;
+        if (N > 1) {
+          simpsonD = simpsonNumerator / (N * (N - 1));
+          simpsonDiversity = 1 - simpsonD;
+        }
+
+        return {
+          siteName: siteName,
+          N: N,
+          S: S,
+          shannonH: shannonH,
+          hMax: hMax,
+          evenness: evenness,
+          simpsonD: simpsonD,
+          simpsonDiversity: simpsonDiversity,
+          dominantSpecies: dominantSpecies
+        };
+      }
+
+      /* ========================================================================
+         7. RENDERING RESULTS & UPDATING INTERPRETATION PROMPTS
+         ======================================================================== */
+      function resetInterpretationPanel(clearInputs) {
+        dom.interpErrorSummary.hidden = true;
+        dom.interpErrorList.innerHTML = "";
+        dom.feedbackPanel.hidden = true;
+        dom.feedbackBody.innerHTML = "";
+
+        if (clearInputs) {
+          dom.interpretationForm.reset();
+        }
+      }
+
+      function renderResults(data) {
+        const siteA = data.siteA;
+        const siteB = data.siteB;
+
+        dom.resultsStatusBanner.textContent =
+          "Comparing " + siteA.siteName + " (N = " + siteA.N + ") and " + siteB.siteName + " (N = " + siteB.N + ").";
+
+        // Update site names inside the Reflection prompts so options match user labels
+        dom.promptSiteALabel.textContent = siteA.siteName;
+        dom.promptSiteBLabel.textContent = siteB.siteName;
+        dom.labelDivA.textContent = siteA.siteName + " exhibits greater overall biodiversity";
+        dom.labelDivB.textContent = siteB.siteName + " exhibits greater overall biodiversity";
+
+        // Reset previous feedback when underlying dataset changes
+        resetInterpretationPanel(false);
+
+        // Summary Visual Comparison Cards
+        const maxRichness = Math.max(siteA.S, siteB.S, 1);
+        const maxShannon = Math.max(siteA.shannonH, siteB.shannonH, 3.5);
+
+        const cardsConfig = [
+          {
+            title: "Species Richness (S)",
+            subtitle: "Count of distinct species observed (ni > 0)",
+            valA: String(siteA.S),
+            valB: String(siteB.S),
+            pctA: (siteA.S / maxRichness) * 100,
+            pctB: (siteB.S / maxRichness) * 100
+          },
+          {
+            title: "Shannon Index (H′)",
+            subtitle: "Accounts for both richness and evenness (natural log)",
+            valA: formatNum(siteA.shannonH, 3),
+            valB: formatNum(siteB.shannonH, 3),
+            pctA: Math.min((siteA.shannonH / maxShannon) * 100, 100),
+            pctB: Math.min((siteB.shannonH / maxShannon) * 100, 100)
+          },
+          {
+            title: "Shannon Evenness (J′)",
+            subtitle: "Equitability from 0 (skewed) to 1 (completely even)",
+            valA: siteA.evenness !== null ? formatNum(siteA.evenness, 3) : "N/A (S = 1)",
+            valB: siteB.evenness !== null ? formatNum(siteB.evenness, 3) : "N/A (S = 1)",
+            pctA: siteA.evenness !== null ? siteA.evenness * 100 : 0,
+            pctB: siteB.evenness !== null ? siteB.evenness * 100 : 0
+          },
+          {
+            title: "Simpson’s Diversity (1 − D)",
+            subtitle: "Probability two random individuals are different species",
+            valA: siteA.simpsonDiversity !== null ? formatNum(siteA.simpsonDiversity, 3) : "N/A (N = 1)",
+            valB: siteB.simpsonDiversity !== null ? formatNum(siteB.simpsonDiversity, 3) : "N/A (N = 1)",
+            pctA: siteA.simpsonDiversity !== null ? siteA.simpsonDiversity * 100 : 0,
+            pctB: siteB.simpsonDiversity !== null ? siteB.simpsonDiversity * 100 : 0
+          }
+        ];
+
+        dom.metricsGrid.innerHTML = cardsConfig.map(function (c) {
+          const widthA = Math.max(0, Math.min(100, c.pctA));
+          const widthB = Math.max(0, Math.min(100, c.pctB));
+
+          return (
+            '<article class="metric-card">' +
+              '<h3>' + escapeHtml(c.title) + '</h3>' +
+              '<div class="metric-subtitle">' + escapeHtml(c.subtitle) + '</div>' +
+              '<div class="bar-row">' +
+                '<div class="bar-label-row">' +
+                  '<span>' + escapeHtml(siteA.siteName) + '</span>' +
+                  '<span class="mono-num">' + escapeHtml(c.valA) + '</span>' +
+                '</div>' +
+                '<div class="bar-track" role="img" aria-label="' + escapeHtml(siteA.siteName + ' ' + c.title + ': ' + c.valA) + '">' +
+                  '<div class="bar-fill-a" style="width: ' + widthA + '%"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="bar-row" style="margin-bottom: 0;">' +
+                '<div class="bar-label-row">' +
+                  '<span>' + escapeHtml(siteB.siteName) + '</span>' +
+                  '<span class="mono-num">' + escapeHtml(c.valB) + '</span>' +
+                '</div>' +
+                '<div class="bar-track" role="img" aria-label="' + escapeHtml(siteB.siteName + ' ' + c.title + ': ' + c.valB) + '">' +
+                  '<div class="bar-fill-b" style="width: ' + widthB + '%"></div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      /* ========================================================================
+         8. SCENARIO-AWARE INTERPRETATION EVALUATION & FORMATIVE FEEDBACK
+         ======================================================================== */
+      function analyzeGroundTruth(siteA, siteB) {
+        const EPS = 0.0005;
+        const diffH = siteA.shannonH - siteB.shannonH;
+        const simA = siteA.simpsonDiversity !== null ? siteA.simpsonDiversity : 0;
+        const simB = siteB.simpsonDiversity !== null ? siteB.simpsonDiversity : 0;
+        const diffSim = simA - simB;
+
+        // 1. Determine expected higher-diversity answer
+        let expectedDiversity = "equal";
+        if (Math.abs(diffH) <= EPS && Math.abs(diffSim) <= EPS) {
+          expectedDiversity = "equal";
+        } else if (diffH > EPS && diffSim > EPS) {
+          expectedDiversity = "siteA";
+        } else if (diffH < -EPS && diffSim < -EPS) {
+          expectedDiversity = "siteB";
+        } else if ((diffH > EPS && diffSim < -EPS) || (diffH < -EPS && diffSim > EPS)) {
+          expectedDiversity = "mixed";
+        } else {
+          // One index is tied while the other differs slightly
+          expectedDiversity = (diffH + diffSim) > 0 ? "siteA" : "siteB";
+        }
+
+        // 2. Determine expected primary driver (Richness vs. Evenness)
+        const evA = siteA.evenness !== null ? siteA.evenness : 0;
+        const evB = siteB.evenness !== null ? siteB.evenness : 0;
+        const diffS = siteA.S - siteB.S;
+        const diffJ = evA - evB;
+
+        let expectedDriver = "identical";
+        if (diffS === 0 && Math.abs(diffJ) <= EPS) {
+          expectedDriver = "identical";
+        } else if (expectedDiversity === "siteA") {
+          if (diffS > 0 && diffJ > EPS) {
+            expectedDriver = "both";
+          } else if (diffS > 0) {
+            expectedDriver = "richness";
+          } else {
+            expectedDriver = "evenness";
+          }
+        } else if (expectedDiversity === "siteB") {
+          if (diffS < 0 && diffJ < -EPS) {
+            expectedDriver = "both";
+          } else if (diffS < 0) {
+            expectedDriver = "richness";
+          } else {
+            expectedDriver = "evenness";
+          }
+        } else {
+          // Mixed or equal overall indices despite differing S and J'
+          if (diffS !== 0 && Math.abs(diffJ) > EPS) {
+            expectedDriver = "both";
+          } else if (diffS !== 0) {
+            expectedDriver = "richness";
+          } else {
+            expectedDriver = "evenness";
+          }
+        }
+
+        return {
+          expectedDiversity: expectedDiversity,
+          expectedDriver: expectedDriver,
+          diffH: diffH,
+          diffSim: diffSim,
+          diffS: diffS,
+          diffJ: diffJ,
+          evA: evA,
+          evB: evB,
+          simA: simA,
+          simB: simB
+        };
+      }
+
+      function buildModelInterpretation(siteA, siteB, truth) {
+        const nameA = escapeHtml(siteA.siteName);
+        const nameB = escapeHtml(siteB.siteName);
+        const hA = formatNum(siteA.shannonH, 3);
+        const hB = formatNum(siteB.shannonH, 3);
+        const s1A = siteA.simpsonDiversity !== null ? formatNum(siteA.simpsonDiversity, 3) : "N/A";
+        const s1B = siteB.simpsonDiversity !== null ? formatNum(siteB.simpsonDiversity, 3) : "N/A";
+        const jA = siteA.evenness !== null ? formatNum(siteA.evenness, 3) : "N/A";
+        const jB = siteB.evenness !== null ? formatNum(siteB.evenness, 3) : "N/A";
+
+        if (truth.expectedDiversity === "equal") {
+          return (
+            nameA + " and " + nameB + " exhibit identical biodiversity (<em>S</em> = " + siteA.S +
+            ", <em>H&prime;</em> = " + hA + ", <em>J&prime;</em> = " + jA + ", 1 &minus; <em>D</em> = " + s1A +
+            "). Because both locations contain the same number of species distributed in identical proportions, " +
+            "neither site demonstrates higher community diversity."
+          );
+        }
+
+        if (truth.expectedDiversity === "mixed") {
+          const higherH = truth.diffH > 0 ? siteA : siteB;
+          const higherSim = truth.diffSim > 0 ? siteA : siteB;
+          return (
+            "The two indices offer slightly different perspectives here: <strong>" + escapeHtml(higherH.siteName) +
+            "</strong> has a higher Shannon Index (<em>H&prime;</em> = " + hA + " vs. " + hB +
+            ") because Shannon gives more weight to rare species and total richness (<em>S</em> = " + siteA.S +
+            " vs. " + siteB.S + "), whereas <strong>" + escapeHtml(higherSim.siteName) +
+            "</strong> scores higher on Simpson&rsquo;s Index (1 &minus; <em>D</em> = " + s1A + " vs. " + s1B +
+            "), which is more sensitive to the abundance of the most dominant species."
+          );
+        }
+
+        const winSite = truth.expectedDiversity === "siteA" ? siteA : siteB;
+        const loseSite = truth.expectedDiversity === "siteA" ? siteB : siteA;
+        const winH = truth.expectedDiversity === "siteA" ? hA : hB;
+        const loseH = truth.expectedDiversity === "siteA" ? hB : hA;
+        const winSim = truth.expectedDiversity === "siteA" ? s1A : s1B;
+        const loseSim = truth.expectedDiversity === "siteA" ? s1B : s1A;
+        const winJ = truth.expectedDiversity === "siteA" ? jA : jB;
+        const loseJ = truth.expectedDiversity === "siteA" ? jB : jA;
+
+        let driverSentence = "";
+        if (truth.expectedDriver === "both") {
+          driverSentence =
+            "This pattern is driven by <strong>both</strong> higher species richness (<em>S</em> = " + winSite.S +
+            " vs. " + loseSite.S + ") and greater species evenness (<em>J&prime;</em> = " + winJ + " vs. " + loseJ + ").";
+        } else if (truth.expectedDriver === "evenness") {
+          const richnessClause = winSite.S === loseSite.S
+            ? "Both sites have identical species richness (<em>S</em> = " + winSite.S + "), so the difference is driven entirely by <strong>species evenness</strong>"
+            : "Even though " + escapeHtml(winSite.siteName) + " has fewer total species (<em>S</em> = " + winSite.S + " vs. " + loseSite.S +
+              "), its higher diversity is driven by substantially greater <strong>species evenness</strong>";
+          driverSentence = richnessClause + " (<em>J&prime;</em> = " + winJ + " vs. " + loseJ + ").";
+        } else {
+          driverSentence =
+            "This higher diversity is driven primarily by greater <strong>species richness</strong> (<em>S</em> = " +
+            winSite.S + " vs. " + loseSite.S + " species), which outweighs differences in evenness (<em>J&prime;</em> = " +
+            winJ + " vs. " + loseJ + ").";
+        }
+
+        let dominanceNote = "";
+        if (loseSite.dominantSpecies && loseSite.dominantSpecies.proportion >= 0.5 && loseSite.S > 1) {
+          dominanceNote =
+            " Specifically, " + escapeHtml(loseSite.siteName) + " is heavily dominated by <em>" +
+            escapeHtml(loseSite.dominantSpecies.name) + "</em> (" +
+            formatNum(loseSite.dominantSpecies.proportion * 100, 1) +
+            "% of individuals), which depresses its evenness and Simpson&rsquo;s diversity—a pattern often linked to disturbance, monoculture management, or environmental stress.";
+        }
+
+        return (
+          "<strong>" + escapeHtml(winSite.siteName) + "</strong> exhibits greater overall biodiversity (<em>H&prime;</em> = " +
+          winH + ", 1 &minus; <em>D</em> = " + winSim + ") than <strong>" + escapeHtml(loseSite.siteName) +
+          "</strong> (<em>H&prime;</em> = " + loseH + ", 1 &minus; <em>D</em> = " + loseSim + "). " +
+          driverSentence + dominanceNote
+        );
+      }
+
+      function evaluateStudentInterpretation(e) {
+        e.preventDefault();
+        if (!lastValidResults) {
+          return;
+        }
+
+        dom.interpErrorSummary.hidden = true;
+        dom.interpErrorList.innerHTML = "";
+
+        const selectedDiv = dom.interpretationForm.querySelector('input[name="higher-diversity"]:checked');
+        const selectedDriver = dom.interpretationForm.querySelector('input[name="diversity-driver"]:checked');
+        const synthesisText = dom.studentSynthesis.value.trim();
+
+        const missing = [];
+        if (!selectedDiv) {
+          missing.push({ id: "opt-div-a", text: "Question 1: Select which site exhibits greater overall biodiversity." });
+        }
+        if (!selectedDriver) {
+          missing.push({ id: "opt-drv-richness", text: "Question 2: Select what primarily drives the difference or similarity." });
+        }
+        if (synthesisText.length < 15) {
+          missing.push({ id: "student-synthesis", text: "Question 3: Write a brief explanation (at least a full sentence) referencing your results." });
+        }
+
+        if (missing.length > 0) {
+          missing.forEach(function (item) {
+            const li = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = "#" + item.id;
+            link.textContent = item.text;
+            link.addEventListener("click", function (ev) {
+              ev.preventDefault();
+              const target = document.getElementById(item.id);
+              if (target) {
+                target.focus();
+              }
+            });
+            li.appendChild(link);
+            dom.interpErrorList.appendChild(li);
+          });
+          dom.interpErrorSummary.hidden = false;
+          dom.interpErrorSummary.focus();
+          announce("Please complete all three interpretation prompts before checking.");
+          return;
+        }
+
+        const siteA = lastValidResults.siteA;
+        const siteB = lastValidResults.siteB;
+        const truth = analyzeGroundTruth(siteA, siteB);
+
+        const divCorrect = selectedDiv.value === truth.expectedDiversity;
+        const driverCorrect = selectedDriver.value === truth.expectedDriver;
+
+        // 1. Feedback for Question 1 (Overall Diversity)
+        let q1Detail = "";
+        const hSummary =
+          escapeHtml(siteA.siteName) + " (<em>H&prime;</em> = " + formatNum(siteA.shannonH, 3) +
+          ", 1 &minus; <em>D</em> = " + (siteA.simpsonDiversity !== null ? formatNum(siteA.simpsonDiversity, 3) : "N/A") +
+          ") vs. " + escapeHtml(siteB.siteName) + " (<em>H&prime;</em> = " + formatNum(siteB.shannonH, 3) +
+          ", 1 &minus; <em>D</em> = " + (siteB.simpsonDiversity !== null ? formatNum(siteB.simpsonDiversity, 3) : "N/A") + ").";
+
+        if (divCorrect) {
+          q1Detail = "Correct! Comparing both indices confirms your conclusion: " + hSummary;
+        } else {
+          q1Detail =
+            "Re-examine the summary cards above: " + hSummary +
+            " Remember that higher values for both <em>H&prime;</em> and 1 &minus; <em>D</em> indicate greater biodiversity.";
+        }
+
+        // 2. Feedback for Question 2 (Richness vs. Evenness Driver)
+        let q2Detail = "";
+        const driverSummary =
+          escapeHtml(siteA.siteName) + " has <em>S</em> = " + siteA.S +
+          " and <em>J&prime;</em> = " + (siteA.evenness !== null ? formatNum(siteA.evenness, 3) : "N/A") +
+          ", while " + escapeHtml(siteB.siteName) + " has <em>S</em> = " + siteB.S +
+          " and <em>J&prime;</em> = " + (siteB.evenness !== null ? formatNum(siteB.evenness, 3) : "N/A") + ".";
+
+        if (driverCorrect) {
+          q2Detail = "Spot on! " + driverSummary + " You accurately connected richness (<em>S</em>) and evenness (<em>J&prime;</em>) to the resulting diversity indices.";
+        } else {
+          let hint = "";
+          if (siteA.S === siteB.S && truth.expectedDriver === "evenness") {
+            hint = " Notice that both sites have the exact same species richness (<em>S</em> = " + siteA.S + "), so richness cannot explain why one site has higher diversity—species evenness (<em>J&prime;</em>) is the deciding factor.";
+          } else if (truth.expectedDriver === "both") {
+            hint = " Notice that the more diverse site has both a higher species count (<em>S</em>) and a higher evenness value (<em>J&prime;</em>).";
+          } else if (truth.expectedDriver === "evenness") {
+            hint = " Notice that the more diverse site actually has equal or lower richness (<em>S</em>), meaning its higher evenness (<em>J&prime;</em>) and lower single-species dominance drive its higher diversity.";
+          } else if (truth.expectedDriver === "richness") {
+            hint = " Notice that the more diverse site has a higher number of species (<em>S</em>), which drives its higher index values.";
+          }
+          q2Detail = "Let&rsquo;s look closer at the two components of diversity: " + driverSummary + hint;
+        }
+
+        // 3. Feedback for Question 3 (Written Synthesis Rubric Check)
+        const lowerText = synthesisText.toLowerCase();
+        const hasNumbers = /\d/.test(synthesisText);
+        const mentionsIndex = /(h'|shannon|simpson|1\s*-\s*d|1\s*−\s*d|richness|evenness|j')/.test(lowerText);
+        const mentionsEcology = /(dominan|disturb|habitat|pollut|monocultur|heterogen|stress|environment|species|proportion|abundan|competit|niche)/.test(lowerText);
+
+        const synthesisNotes = [];
+        if (hasNumbers) {
+          synthesisNotes.push("You included quantitative values from your data to support your argument.");
+        } else {
+          synthesisNotes.push("Tip: Cite specific numbers (such as exact values of <em>S</em>, <em>H&prime;</em>, <em>J&prime;</em>, or 1 &minus; <em>D</em>) to make your scientific claim more precise.");
+        }
+
+        if (mentionsIndex) {
+          synthesisNotes.push("You explicitly referenced biodiversity concepts or indices (richness, evenness, <em>H&prime;</em>, or 1 &minus; <em>D</em>).");
+        } else {
+          synthesisNotes.push("Tip: Explicitly name the metrics you are comparing (e.g., species richness <em>S</em> vs. evenness <em>J&prime;</em>).");
+        }
+
+        if (mentionsEcology) {
+          synthesisNotes.push("You connected the mathematical results to biological/ecological patterns such as dominance or habitat conditions.");
+        } else {
+          synthesisNotes.push("Tip: Connect the numbers to an ecological mechanism—for example, how dominance by one tolerant species lowers evenness after disturbance.");
+        }
+
+        const synthesisStrong = hasNumbers && mentionsIndex && mentionsEcology;
+
+        // Render Feedback Panel
+        dom.feedbackBody.innerHTML =
+          '<ul class="feedback-list">' +
+            '<li class="feedback-item">' +
+              '<div class="feedback-item-header">' +
+                '<span class="status-badge ' + (divCorrect ? 'status-correct' : 'status-review') + '">' +
+                  (divCorrect ? 'Accurate' : 'Review Needed') +
+                '</span>' +
+                '<span>1. Overall Biodiversity Comparison</span>' +
+              '</div>' +
+              '<div>' + q1Detail + '</div>' +
+            '</li>' +
+            '<li class="feedback-item">' +
+              '<div class="feedback-item-header">' +
+                '<span class="status-badge ' + (driverCorrect ? 'status-correct' : 'status-review') + '">' +
+                  (driverCorrect ? 'Accurate' : 'Review Needed') +
+                '</span>' +
+                '<span>2. Richness vs. Evenness Driver</span>' +
+              '</div>' +
+              '<div>' + q2Detail + '</div>' +
+            '</li>' +
+            '<li class="feedback-item">' +
+              '<div class="feedback-item-header">' +
+                '<span class="status-badge ' + (synthesisStrong ? 'status-correct' : 'status-review') + '">' +
+                  (synthesisStrong ? 'Strong Synthesis' : 'Coaching Tips') +
+                '</span>' +
+                '<span>3. Written Reasoning Check</span>' +
+              '</div>' +
+              '<div>' + synthesisNotes.join(" ") + '</div>' +
+            '</li>' +
+          '</ul>' +
+          '<div class="model-answer-box">' +
+            '<h5>Sample Scientific Interpretation for This Dataset</h5>' +
+            '<p>' + buildModelInterpretation(siteA, siteB, truth) + '</p>' +
+          '</div>';
+
+        dom.feedbackPanel.hidden = false;
+        dom.feedbackPanel.focus();
+
+        announce(
+          "Feedback ready. Question 1 is " + (divCorrect ? "correct" : "marked for review") +
+          ". Question 2 is " + (driverCorrect ? "correct" : "marked for review") + "."
+        );
+      }
+
+      /* ========================================================================
+         9. EVENT LISTENERS & INITIALIZATION
+         ======================================================================== */
+      function handleCalculate(shouldAnnounce) {
+        const validated = validateAndExtractData();
+        if (!validated) {
+          return;
+        }
+
+        const siteA = computeSiteMetrics(validated.siteAName, validated.records, "countA");
+        const siteB = computeSiteMetrics(validated.siteBName, validated.records, "countB");
+
+        lastValidResults = { siteA: siteA, siteB: siteB };
+        renderResults(lastValidResults);
+
+        if (shouldAnnounce) {
+          announce(
+            "Calculation complete. " + siteA.siteName + " Shannon index is " + formatNum(siteA.shannonH, 3) +
+            ". " + siteB.siteName + " Shannon index is " + formatNum(siteB.shannonH, 3) + "."
+          );
+        }
+      }
+
+      dom.presetSelect.addEventListener("change", function () {
+        resetInterpretationPanel(true);
+        loadPreset(dom.presetSelect.value, true);
+      });
+
+      dom.siteAName.addEventListener("input", syncSiteHeaderLabels);
+      dom.siteBName.addEventListener("input", syncSiteHeaderLabels);
+
+      dom.addSpeciesBtn.addEventListener("click", function () {
+        const nextNum = dom.tbody.querySelectorAll("tr").length + 1;
+        createSpeciesRow({ name: "Species " + nextNum, countA: 0, countB: 0 }, true);
+        updateLiveTotals();
+        announce("Added new species row.");
+      });
+
+      dom.resetBtn.addEventListener("click", function () {
+        resetInterpretationPanel(true);
+        loadPreset(dom.presetSelect.value, true);
+      });
+
+      dom.form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        handleCalculate(true);
+      });
+
+      dom.interpretationForm.addEventListener("submit", evaluateStudentInterpretation);
+
+      dom.clearInterpBtn.addEventListener("click", function () {
+        resetInterpretationPanel(true);
+        announce("Cleared your interpretation responses.");
+        document.getElementById("opt-div-a").focus();
+      });
+
+      // Initialize default case study on page load
+      loadPreset("forest-comparison", false);
+    })();
+  </script>
+</body>
+</html>
